@@ -807,6 +807,20 @@ pub(super) fn specs_are_gb202(identity: Option<ProbedIdentity>) -> bool {
     identity.is_none_or(|id| id.boot_id.chip_id == 0x1b2)
 }
 
+/// Memory bandwidth from the captured RTX 5090 row, in bytes per second.
+pub fn qai_captured_memory_bandwidth(identity: Option<ProbedIdentity>, pci_device_id: u16) -> u64 {
+    let pci = if pci_device_id != 0 {
+        pci_device_id
+    } else {
+        chip_specs(identity).pci_device_id
+    };
+    if pci == 0x2b85 {
+        1_792_000_000_000
+    } else {
+        0
+    }
+}
+
 #[inline(never)]
 fn handle_mc_arch_info(identity: Option<ProbedIdentity>, params: &mut [u8]) -> NvStatus {
     if params.len() < 12 {
